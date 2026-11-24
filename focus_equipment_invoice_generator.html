@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Focus Infrastructural Company | Rental Invoice Generator</title>
+    <link rel="stylesheet" href="styles/base.css" />
+  </head>
+  <body>
+    <div class="app">
+      <div class="topbar">
+        <div>
+          <h1>Equipment Rental & Fuel Invoice</h1>
+          <p>
+            Weekly billing · Minute-based calculations · Printable A4 invoice
+          </p>
+        </div>
+        <div class="actions">
+          <button class="secondary" id="newInvoiceBtn">＋ New invoice</button>
+          <button class="secondary" id="saveBtn">Save details</button>
+          <button class="primary" id="printBtn">Print / Save as PDF</button>
+        </div>
+      </div>
+      <div class="layout">
+        <section class="panel editor-panel">
+          <h2>Invoice details</h2>
+          <div class="field-grid">
+            <div class="field full">
+              <label>Client / Customer name</label
+              ><input id="clientName" placeholder="e.g. Blocks Machinery" />
+            </div>
+            <div class="field full">
+              <label>Site location / Address</label
+              ><input id="clientAddress" placeholder="e.g. Grand Reserve" />
+            </div>
+            <div class="field">
+              <label>Invoice number</label><input id="invoiceNo" />
+            </div>
+            <div class="field">
+              <label>Invoice date</label><input id="invoiceDate" type="date" />
+            </div>
+            <div class="field">
+              <label>Billing period — from</label
+              ><input id="periodFrom" type="date" />
+            </div>
+            <div class="field">
+              <label>Billing period — to</label
+              ><input id="periodTo" type="date" />
+            </div>
+            <div class="field full">
+              <label>L.P.O. number (optional)</label
+              ><input id="lpoNo" placeholder="Enter L.P.O. number" />
+            </div>
+          </div>
+
+          <h3>Rental terms</h3>
+          <div class="field-grid">
+            <div class="field full">
+              <label style="display: flex; align-items: center; gap: 8px">
+                <input id="vendorFuel" type="checkbox" style="width: auto" />
+                Dry rental: client supplies and pays for their own diesel
+              </label>
+              <div class="hint">
+                Use this for equipment rented out to vendors (e.g. concrete
+                mixers). Fuel lines and the fuel subtotal are removed from the
+                invoice, and a note states the client covers diesel.
+              </div>
+            </div>
+            <div class="field full">
+              <label style="display: flex; align-items: center; gap: 8px">
+                <input
+                  id="includeIdle"
+                  type="checkbox"
+                  style="width: auto"
+                  checked
+                />
+                Print idle-day deductible clause on invoice
+              </label>
+              <div class="hint">
+                This is written on the invoice only. It is not subtracted from
+                the total; the deduction is calculated later at settlement.
+                Saturdays and Sundays are excluded.
+              </div>
+            </div>
+            <div class="field">
+              <label>Deductible per idle day (₦)</label
+              ><input
+                id="idleRate"
+                type="number"
+                min="0"
+                step="1000"
+                value="25000"
+              />
+            </div>
+          </div>
+
+          <h3>Equipment & fuel line items</h3>
+          <div id="itemsEditor"></div>
+          <button class="add-row" id="addItemBtn">＋ Add equipment line</button>
+          <h3>Transportation/Logistics</h3>
+          <div class="field-grid">
+            <div class="field full">
+              <label style="display: flex; align-items: center; gap: 8px">
+                <input
+                  id="includeTransport"
+                  type="checkbox"
+                  style="width: auto"
+                />
+                Include round-trip transportation on this invoice
+              </label>
+              <div class="hint">
+                Normally select this on the first week's invoice. It covers
+                delivery to site and collection when the equipment is finished.
+              </div>
+            </div>
+            <div class="field full">
+              <label>Transport vehicle</label
+              ><input id="transportLabel" value="Low bed" />
+            </div>
+            <div class="field">
+              <label>Delivery to site (₦)</label
+              ><input
+                id="transportDelivery"
+                type="number"
+                min="0"
+                step="1000"
+                value="200000"
+              />
+            </div>
+            <div class="field">
+              <label>Collection from site (₦)</label
+              ><input
+                id="transportCollection"
+                type="number"
+                min="0"
+                step="1000"
+                value="200000"
+              />
+            </div>
+          </div>
+          <h3>Company details (editable)</h3>
+          <div class="field-grid">
+            <div class="field full">
+              <label>Company name</label><input id="companyName" />
+            </div>
+            <div class="field full">
+              <label>RC number</label><input id="rcNumber" />
+            </div>
+            <div class="field full">
+              <label>Company address</label
+              ><textarea id="companyAddress" rows="2"></textarea>
+            </div>
+            <div class="field">
+              <label>Telephone</label><input id="companyPhone" />
+            </div>
+            <div class="field">
+              <label>Email</label><input id="companyEmail" />
+            </div>
+            <div class="field">
+              <label>Bank name</label><input id="bankName" />
+            </div>
+            <div class="field">
+              <label>Account name</label><input id="accountName" />
+            </div>
+            <div class="field full">
+              <label>Account number</label><input id="accountNumber" />
+            </div>
+          </div>
+          <h3>Fleet & default daily rates (₦)</h3>
+          <p class="hint">
+            Edit the fleet here. Changes are saved in this browser and update
+            the equipment dropdowns.
+          </p>
+          <div id="fleetEditor"></div>
+          <button class="add-row" id="addFleetBtn">
+            ＋ Add fleet equipment
+          </button>
+          <p class="hint">
+            Calculations use an 8-hour (480-minute) standard workday. Enter the
+            total hours and additional minutes worked for each machine.
+          </p>
+        </section>
+
+        <section class="preview-wrap">
+          <p class="preview-label">LIVE INVOICE PREVIEW · A4 PRINT LAYOUT</p>
+          <article class="invoice" id="invoice">
+            <header class="invoice-header">
+              <div class="brand">
+                <div class="logo">
+                  <img
+                    src="images/focus-logo.png"
+                    alt="Focus Infrastructural Company Logo"
+                  />
+                </div>
+                <div>
+                  <h2 class="company-name" id="pCompanyName"></h2>
+                  <div class="company-meta" id="pCompanyAddress"></div>
+                  <div class="company-meta" id="pRC"></div>
+                </div>
+              </div>
+              <div class="company-contact">
+                <div id="pPhone"></div>
+                <div id="pEmail"></div>
+                <div class="invoice-title">INVOICE</div>
+                <div class="invoice-number">
+                  No: <span id="pInvoiceNo"></span>
+                </div>
+              </div>
+            </header>
+            <section class="parties">
+              <div class="client-box">
+                <div class="client-line">
+                  <b>Name:</b><span id="pClientName">—</span>
+                </div>
+                <div class="client-line">
+                  <b>Address:</b><span id="pClientAddress">—</span>
+                </div>
+              </div>
+              <div class="meta-box">
+                <div class="meta-line">
+                  <b>Date:</b><span id="pDate">—</span>
+                </div>
+                <div class="meta-line">
+                  <b>L.P.O No:</b><span id="pLpo">—</span>
+                </div>
+                <div class="meta-line">
+                  <b>Billing period:</b><span id="pPeriod">—</span>
+                </div>
+              </div>
+            </section>
+            <div class="equipment-caption" id="pCaption">
+              Equipment rental & diesel consumption
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 8%">Qty</th>
+                  <th>Description of goods / services</th>
+                  <th class="num" style="width: 18%">Rate (₦)</th>
+                  <th class="num" style="width: 22%">Amount (₦)</th>
+                </tr>
+              </thead>
+              <tbody id="invoiceRows"></tbody>
+            </table>
+            <div class="amount-breakdown">
+              <div>Equipment rental subtotal</div>
+              <div id="pEquipmentTotal">₦0.00</div>
+              <div id="pFuelLabel">Diesel / fuel subtotal</div>
+              <div id="pFuelTotal">₦0.00</div>
+              <div>Transportation (delivery + collection)</div>
+              <div id="pTransportTotal">₦0.00</div>
+
+              <div class="grand-total">TOTAL</div>
+              <div class="grand-total" id="pGrandTotal">₦0.00</div>
+            </div>
+            <div class="words">
+              <b>Amount in words:</b><span id="pWords">Zero Naira Only</span>
+            </div>
+            <div
+              id="pTerms"
+              style="
+                border: 1px solid #b9c4bd;
+                padding: 8px 10px;
+                margin-top: 10px;
+                font-size: 11px;
+                line-height: 1.5;
+              "
+            ></div>
+            <div class="footnote">
+              Payment details:
+              <span id="pBank">Bank details not provided.</span>
+            </div>
+            <div class="footnote">
+              Please confirm the invoice details and payment amount. Thank you
+              for your business.
+            </div>
+            <div class="signatures">
+              <div class="signature">Customer's Signature</div>
+              <div class="signature">Manager's Signature</div>
+            </div>
+            <div class="invoice-footer">
+              <span>Focus Infrastructural Company</span
+              ><span>Received in good condition / For official use</span>
+            </div>
+          </article>
+        </section>
+      </div>
+    </div>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const money = (n) =>
+        "₦" +
+        (Number(n) || 0).toLocaleString("en-NG", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+      const num = (v) => Math.max(0, Number(v) || 0);
+      const defaults = [
+        { name: "Excavator", rate: 280000 },
+        { name: "Bulldozer", rate: 350000 },
+        { name: "Grader", rate: 250000 },
+        { name: "Pay Loader", rate: 0 },
+        { name: "Crane", rate: 0 },
+        { name: "Low Bed", rate: 0 },
+        { name: "Flat Roller", rate: 0 },
+        { name: "Concrete Mixer", rate: 0 },
+      ];
+      let fleet =
+        JSON.parse(localStorage.getItem("ficFleet") || "null") || defaults;
+      let itemData = [
+        {
+          type: "Excavator",
+          rate: 280000,
+          fuel: 165,
+          price: 1930,
+          hours: 0,
+          minutes: 0,
+          qty: 1,
+        },
+      ];
+      let invoiceCounter = Number(
+        localStorage.getItem("ficInvoiceCounter") || 0,
+      );
+      const companyFields = [
+        "companyName",
+        "rcNumber",
+        "companyAddress",
+        "companyPhone",
+        "companyEmail",
+        "bankName",
+        "accountName",
+        "accountNumber",
+      ];
+      const defaultsCompany = {
+        companyName: "FOCUS INFRASTRUCTURAL COMPANY",
+        rcNumber: "RC 1411959",
+        companyAddress:
+          "Block 4, Flat 1, Sub-Urban Rock Estate, Mbora District, Abuja.",
+        companyPhone: "08054441199, 08030963496",
+        companyEmail: "moore2focus@gmail.com",
+        bankName: "",
+        accountName: "",
+        accountNumber: "",
+      };
+      const isDry = () => $("vendorFuel").checked;
+      function loadCompany() {
+        const saved = JSON.parse(localStorage.getItem("ficCompany") || "{}");
+        companyFields.forEach(
+          (k) => ($(k).value = saved[k] ?? defaultsCompany[k] ?? ""),
+        );
+      }
+      function saveAll() {
+        const c = {};
+        companyFields.forEach((k) => (c[k] = $(k).value));
+        localStorage.setItem("ficCompany", JSON.stringify(c));
+        localStorage.setItem("ficFleet", JSON.stringify(fleet));
+        localStorage.setItem("ficInvoiceCounter", String(invoiceCounter));
+      }
+      function newNumber() {
+        invoiceCounter++;
+        localStorage.setItem("ficInvoiceCounter", String(invoiceCounter));
+        return (
+          "FIC-" +
+          new Date().getFullYear() +
+          "-" +
+          String(invoiceCounter).padStart(4, "0")
+        );
+      }
+      function dateToday() {
+        return new Date().toISOString().slice(0, 10);
+      }
+      function renderFleet() {
+        $("fleetEditor").innerHTML = "";
+        fleet.forEach((f, i) => {
+          const row = document.createElement("div");
+          row.className = "fleet-row";
+          row.innerHTML = `<input aria-label="Equipment name" value="${escapeHtml(f.name)}" data-fleet-name="${i}"><input aria-label="Daily rate" type="number" min="0" step="0.01" value="${f.rate}" data-fleet-rate="${i}"><button class="danger small-btn" data-fleet-remove="${i}" title="Remove">×</button>`;
+          $("fleetEditor").appendChild(row);
+        });
+        $("fleetEditor")
+          .querySelectorAll("input")
+          .forEach((el) =>
+            el.addEventListener("input", () => {
+              const i = Number(el.dataset.fleetName ?? el.dataset.fleetRate);
+              if (el.dataset.fleetName !== undefined) {
+                fleet[i].name = el.value;
+              } else {
+                fleet[i].rate = num(el.value);
+              }
+              renderItemEditors();
+              updatePreview();
+              saveAll();
+            }),
+          );
+        $("fleetEditor")
+          .querySelectorAll("[data-fleet-remove]")
+          .forEach((b) =>
+            b.addEventListener("click", () => {
+              if (fleet.length <= 1)
+                return alert("Keep at least one equipment type in the fleet.");
+              fleet.splice(Number(b.dataset.fleetRemove), 1);
+              renderFleet();
+              renderItemEditors();
+              saveAll();
+            }),
+          );
+      }
+      function escapeHtml(s) {
+        return String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      }
+      function renderItemEditors() {
+        $("itemsEditor").innerHTML = "";
+        itemData.forEach((it, i) => {
+          const div = document.createElement("div");
+          div.className = "item-editor";
+          div.innerHTML = `<div class="item-head"><span>Equipment ${i + 1}</span><button class="danger small-btn" data-remove="${i}">Remove</button></div>
+   <div class="item-grid">
+    <div class="field wide"><label>Equipment type</label><select data-key="type" data-i="${i}">${fleet.map((f) => `<option ${f.name === it.type ? "selected" : ""} value="${escapeHtml(f.name)}">${escapeHtml(f.name)}</option>`).join("")}</select></div>
+    <div class="field"><label>Daily equipment rate (₦)</label><input type="number" min="0" step=".01" data-key="rate" data-i="${i}" value="${it.rate}"></div>
+    <div class="field fuel-field"><label>Daily fuel allowance (Litres)</label><input type="number" min="0" step=".01" data-key="fuel" data-i="${i}" value="${it.fuel}"></div>
+    <div class="field fuel-field"><label>Diesel pump price (₦/L)</label><input type="number" min="0" step=".01" data-key="price" data-i="${i}" value="${it.price}"></div>
+    <div class="field"><label>Billing basis</label><select data-key="basis" data-i="${i}"><option value="time" ${it.basis !== "daily" ? "selected" : ""}>Hourly (by hours & minutes)</option><option value="daily" ${it.basis === "daily" ? "selected" : ""}>Daily (full days)</option></select></div>
+    <div class="field time-field"><label>Hours worked</label><input type="number" min="0" step="1" data-key="hours" data-i="${i}" value="${it.hours}"></div>
+    <div class="field time-field"><label>Additional minutes</label><input type="number" min="0" max="59" step="1" data-key="minutes" data-i="${i}" value="${it.minutes}"></div>
+    <div class="field day-field"><label>Days worked</label><input type="number" min="0" step="0.5" data-key="days" data-i="${i}" value="${it.days ?? 1}"></div>
+    <div class="field"><label>Quantity</label><input type="number" min="1" step="1" data-key="qty" data-i="${i}" value="${it.qty || 1}"></div>
+   </div><div class="calculated" id="calc${i}"></div>`;
+          $("itemsEditor").appendChild(div);
+        });
+        $("itemsEditor")
+          .querySelectorAll("[data-key]")
+          .forEach((el) => el.addEventListener("input", handleItemChange));
+        $("itemsEditor")
+          .querySelectorAll('[data-key="type"]')
+          .forEach((el) => el.addEventListener("change", handleItemChange));
+        $("itemsEditor")
+          .querySelectorAll("[data-remove]")
+          .forEach((b) =>
+            b.addEventListener("click", () => {
+              itemData.splice(Number(b.dataset.remove), 1);
+              renderItemEditors();
+              updatePreview();
+            }),
+          );
+        $("itemsEditor")
+          .querySelectorAll(".fuel-field")
+          .forEach((el) => (el.style.display = isDry() ? "none" : ""));
+        $("itemsEditor")
+          .querySelectorAll(".item-editor")
+          .forEach((box, i) => {
+            const daily = itemData[i].basis === "daily";
+            box
+              .querySelectorAll(".time-field")
+              .forEach((el) => (el.style.display = daily ? "none" : ""));
+            box
+              .querySelectorAll(".day-field")
+              .forEach((el) => (el.style.display = daily ? "" : "none"));
+          });
+        updateCalculations();
+      }
+      function handleItemChange(e) {
+        const el = e.target,
+          i = Number(el.dataset.i),
+          key = el.dataset.key;
+        itemData[i][key] =
+          key === "type" || key === "basis" ? el.value : num(el.value);
+        if (key === "type") {
+          const match = fleet.find((f) => f.name === el.value);
+          itemData[i].rate = match?.rate || 0;
+          renderItemEditors();
+        } else if (key === "basis") {
+          renderItemEditors();
+        } else updateCalculations();
+        updatePreview();
+      }
+      function calcItem(it) {
+        const hrs = num(it.hours),
+          mins = num(it.minutes),
+          totalMins = hrs * 60 + mins,
+          qty = Math.max(1, num(it.qty) || 1);
+        const equipmentHourly = num(it.rate) / 8,
+          equipmentMinute = equipmentHourly / 60;
+        const fuelDaily = num(it.fuel) * num(it.price),
+          fuelHourly = fuelDaily / 8,
+          fuelMinute = fuelHourly / 60;
+        const daily = it.basis === "daily",
+          days = num(it.days ?? 1);
+        if (daily)
+          return {
+            daily,
+            days,
+            hrs,
+            mins,
+            totalMins: 0,
+            qty,
+            equipmentHourly,
+            equipmentMinute,
+            fuelDaily,
+            fuelHourly,
+            fuelMinute,
+            equipment: days * num(it.rate) * qty,
+            fuel: isDry() ? 0 : days * fuelDaily * qty,
+          };
+        return {
+          daily,
+          days,
+          hrs,
+          mins,
+          totalMins,
+          qty,
+          equipmentHourly,
+          equipmentMinute,
+          fuelDaily,
+          fuelHourly,
+          fuelMinute,
+          equipment: totalMins * equipmentMinute * qty,
+          fuel: isDry() ? 0 : totalMins * fuelMinute * qty,
+        };
+      }
+      function updateCalculations() {
+        itemData.forEach((it, i) => {
+          const c = calcItem(it),
+            el = $("calc" + i);
+          if (!el) return;
+          if (c.daily) {
+            el.innerHTML = `<strong>Live calculation:</strong> ${c.days} day(s) × ${money(it.rate)}/day = ${money(c.equipment)}${isDry() ? " · Diesel supplied by client" : ` · Fuel ${money(c.fuelDaily)}/day = ${money(c.fuel)}`}`;
+            return;
+          }
+          el.innerHTML = `<strong>Live calculation:</strong> ${c.totalMins.toLocaleString()} min total · Equipment ${money(c.equipmentHourly)}/hr (${money(c.equipmentMinute)}/min)${isDry() ? " · Diesel supplied by client" : ` · Fuel ${money(c.fuelHourly)}/hr (${money(c.fuelMinute)}/min)`}`;
+        });
+      }
+      function formatDate(v) {
+        if (!v) return "—";
+        return new Date(v + "T00:00:00").toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+      }
+      function amountWords(n) {
+        n = Math.round((Number(n) || 0) * 100) / 100;
+        let whole = Math.floor(n),
+          kobo = Math.round((n - whole) * 100);
+        const ones = [
+          "",
+          "One",
+          "Two",
+          "Three",
+          "Four",
+          "Five",
+          "Six",
+          "Seven",
+          "Eight",
+          "Nine",
+          "Ten",
+          "Eleven",
+          "Twelve",
+          "Thirteen",
+          "Fourteen",
+          "Fifteen",
+          "Sixteen",
+          "Seventeen",
+          "Eighteen",
+          "Nineteen",
+        ];
+        const tens = [
+          "",
+          "",
+          "Twenty",
+          "Thirty",
+          "Forty",
+          "Fifty",
+          "Sixty",
+          "Seventy",
+          "Eighty",
+          "Ninety",
+        ];
+        function under1000(x) {
+          let s = "";
+          if (x >= 100) {
+            s += ones[Math.floor(x / 100)] + " Hundred";
+            x %= 100;
+            if (x) s += " and ";
+          }
+          if (x >= 20) {
+            s += tens[Math.floor(x / 10)];
+            if (x % 10) s += "-" + ones[x % 10];
+          } else if (x > 0) s += ones[x];
+          return s;
+        }
+        function words(x) {
+          if (!x) return "Zero";
+          let out = [];
+          const units = [
+            [1e9, "Billion"],
+            [1e6, "Million"],
+            [1000, "Thousand"],
+            [1, ""],
+          ];
+          for (const [v, label] of units) {
+            if (x >= v) {
+              let q = Math.floor(x / v);
+              out.push(under1000(q) + (label ? " " + label : ""));
+              x %= v;
+            }
+          }
+          return out.join(", ");
+        }
+        return `${words(whole)} Naira${kobo ? " and " + words(kobo) + " Kobo" : ""} Only`;
+      }
+      function updatePreview() {
+        const c = {};
+        companyFields.forEach((k) => (c[k] = $(k).value));
+        const dry = isDry();
+        $("pCompanyName").textContent = c.companyName;
+        $("pCompanyAddress").textContent = c.companyAddress;
+        $("pRC").textContent = c.rcNumber;
+        $("pPhone").textContent = c.companyPhone
+          ? "Tel: " + c.companyPhone
+          : "";
+        $("pEmail").textContent = c.companyEmail
+          ? "Email: " + c.companyEmail
+          : "";
+        $("pInvoiceNo").textContent = $("invoiceNo").value;
+        $("pClientName").textContent = $("clientName").value || "—";
+        $("pClientAddress").textContent = $("clientAddress").value || "—";
+        $("pDate").textContent = formatDate($("invoiceDate").value);
+        $("pLpo").textContent = $("lpoNo").value || "—";
+        const from = $("periodFrom").value,
+          to = $("periodTo").value;
+        $("pPeriod").textContent =
+          from || to ? formatDate(from) + " – " + formatDate(to) : "—";
+        $("pCaption").textContent = dry
+          ? "Equipment rental"
+          : "Equipment rental & diesel consumption";
+        let equipmentTotal = 0,
+          fuelTotal = 0,
+          rows = "";
+        const transportEnabled = $("includeTransport").checked;
+        const delivery = num($("transportDelivery").value);
+        const collection = num($("transportCollection").value);
+        const vehicle = $("transportLabel").value.trim() || "Low bed";
+        const transportTotal = transportEnabled ? delivery + collection : 0;
+        itemData.forEach((it, i) => {
+          const x = calcItem(it);
+          equipmentTotal += x.equipment;
+          fuelTotal += x.fuel;
+          const duration = x.daily
+            ? `${x.days} day${x.days === 1 ? "" : "s"}`
+            : `${x.hrs} hr ${x.mins} min (${x.totalMins.toLocaleString()} minutes)`;
+          const eqDaily = num(it.rate),
+            fuelDaily = x.fuelDaily;
+          const eqRateText = x.daily
+            ? `Daily rate: ${money(eqDaily)} × ${x.days} day${x.days === 1 ? "" : "s"}`
+            : `Daily rate: ${money(eqDaily)} ÷ 8 hours = ${money(x.equipmentHourly)}/hr; ${money(x.equipmentMinute)}/min`;
+          const eqRateCol = x.daily
+            ? `${money(eqDaily)}<br><span style="color:#68766c">per day</span>`
+            : `${money(x.equipmentHourly)}<br><span style="color:#68766c">per hour</span>`;
+          rows += `<tr><td class="num">${x.qty}</td><td><div class="desc-main">${escapeHtml(it.type)} — Equipment rental</div><div class="desc-sub">${duration} · Billing period: ${formatDate(from)} to ${formatDate(to)}</div><div class="desc-sub">${eqRateText}</div></td><td class="num">${eqRateCol}</td><td class="num">${money(x.equipment)}</td></tr>`;
+          if (!dry) {
+            const fuelRateText = x.daily
+              ? `${num(it.fuel).toLocaleString()} L/day × ${money(it.price)}/L = ${money(fuelDaily)}/day × ${x.days} day${x.days === 1 ? "" : "s"}`
+              : `${num(it.fuel).toLocaleString()} L/day × ${money(it.price)}/L = ${money(fuelDaily)}/day · ${money(x.fuelHourly)}/hr · ${money(x.fuelMinute)}/min`;
+            const fuelRateCol = x.daily
+              ? `${money(fuelDaily)}<br><span style="color:#68766c">per day</span>`
+              : `${money(x.fuelHourly)}<br><span style="color:#68766c">per hour</span>`;
+            rows += `<tr class="subrow"><td class="num">${x.qty}</td><td><div class="desc-main">Diesel / fuel consumption — ${escapeHtml(it.type)}</div><div class="desc-sub">${fuelRateText}</div><div class="desc-sub">Applied to ${duration}</div></td><td class="num">${fuelRateCol}</td><td class="num">${money(x.fuel)}</td></tr>`;
+          }
+        });
+        if (!itemData.length)
+          rows =
+            '<tr><td colspan="4" class="empty">Add an equipment line to begin.</td></tr>';
+        if (transportEnabled) {
+          rows += `<tr><td class="num">1</td><td><div class="desc-main">Transportation/Logistics — ${escapeHtml(vehicle)} round trip (mobilisation and demobilisation)</div><div class="desc-sub">Delivery of equipment to site: ${money(delivery)} · Collection from site when rental is completed: ${money(collection)}</div><div class="desc-sub">One-time round-trip transportation charge</div></td><td class="num">${money(transportTotal)}</td><td class="num">${money(transportTotal)}</td></tr>`;
+        }
+        const grand = equipmentTotal + fuelTotal + transportTotal;
+        $("invoiceRows").innerHTML = rows;
+        $("pEquipmentTotal").textContent = money(equipmentTotal);
+        $("pFuelTotal").textContent = money(fuelTotal);
+        $("pFuelLabel").style.display = dry ? "none" : "";
+        $("pFuelTotal").style.display = dry ? "none" : "";
+        $("pTransportTotal").textContent = money(transportTotal);
+        $("pGrandTotal").textContent = money(grand);
+        $("pWords").textContent = amountWords(grand);
+
+        const terms = [];
+        if (dry)
+          terms.push(
+            "<b>Diesel:</b> Diesel/fuel for the equipment is supplied and paid for by the client for the full rental period.",
+          );
+        if ($("includeIdle").checked)
+          terms.push(
+            `<b>Idle-day deductible:</b> ${money($("idleRate").value)} per idle day, excluding Saturdays and Sundays. The total deductible will be calculated and applied at final settlement; it is not included in the total above.`,
+          );
+        $("pTerms").innerHTML = terms.join("<br>");
+        $("pTerms").style.display = terms.length ? "" : "none";
+
+        const bank = [c.bankName, c.accountName, c.accountNumber].filter(
+          Boolean,
+        );
+        $("pBank").textContent = bank.length
+          ? `${c.bankName || ""}${c.accountName ? " · " + c.accountName : ""}${c.accountNumber ? " · " + c.accountNumber : ""}`
+          : "Bank details not provided.";
+      }
+      function init() {
+        loadCompany();
+        renderFleet();
+        $("invoiceNo").value = newNumber();
+        $("invoiceDate").value = dateToday();
+        $("periodFrom").value = dateToday();
+        $("periodTo").value = dateToday();
+        renderItemEditors();
+        updatePreview();
+        [
+          ...companyFields,
+          "clientName",
+          "clientAddress",
+          "invoiceNo",
+          "invoiceDate",
+          "periodFrom",
+          "periodTo",
+          "lpoNo",
+          "transportDelivery",
+          "transportCollection",
+          "transportLabel",
+          "idleRate",
+        ].forEach((id) =>
+          $(id).addEventListener("input", () => {
+            updatePreview();
+            saveAll();
+          }),
+        );
+        $("includeTransport").addEventListener("change", updatePreview);
+        $("includeIdle").addEventListener("change", updatePreview);
+        $("vendorFuel").addEventListener("change", () => {
+          renderItemEditors();
+          updatePreview();
+        });
+        $("addItemBtn").onclick = () => {
+          const f = fleet[0];
+          itemData.push({
+            type: f?.name || "",
+            rate: f?.rate || 0,
+            fuel: 65,
+            price: 0,
+            basis: "time",
+            days: 1,
+            hours: 0,
+            minutes: 0,
+            qty: 1,
+          });
+          renderItemEditors();
+          updatePreview();
+        };
+        $("addFleetBtn").onclick = () => {
+          fleet.push({ name: "New Equipment", rate: 0 });
+          renderFleet();
+          renderItemEditors();
+          saveAll();
+        };
+        $("saveBtn").onclick = () => {
+          saveAll();
+          alert("Company details and fleet defaults saved in this browser.");
+        };
+        $("printBtn").onclick = () => window.print();
+        $("newInvoiceBtn").onclick = () => {
+          if (
+            !confirm(
+              "Start a new invoice? The current invoice will be replaced on screen.",
+            )
+          )
+            return;
+          $("clientName").value = "";
+          $("clientAddress").value = "";
+          $("lpoNo").value = "";
+          $("invoiceNo").value = newNumber();
+          $("invoiceDate").value = dateToday();
+          $("periodFrom").value = dateToday();
+          $("periodTo").value = dateToday();
+          $("includeTransport").checked = false;
+          $("vendorFuel").checked = false;
+          itemData = [
+            {
+              type: fleet[0]?.name || "",
+              rate: fleet[0]?.rate || 0,
+              fuel: 65,
+              price: 0,
+              basis: "time",
+              days: 1,
+              hours: 0,
+              minutes: 0,
+              qty: 1,
+            },
+          ];
+          renderItemEditors();
+          updatePreview();
+        };
+      }
+      init();
+    </script>
+  </body>
+</html>

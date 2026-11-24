@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Focus Infrastructural Company | Rental Invoice Generator</title>
+<style>
+:root{--green:#286746;--green2:#eaf2ec;--ink:#1e2923;--muted:#66736b;--line:#d7e0d9;--paper:#fff;--bg:#f2f5f2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Arial,Helvetica,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:7px;padding:10px 14px;font-weight:700}
+.app{max-width:1450px;margin:0 auto;padding:24px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+.topbar h1{font-size:22px;margin:0 0 4px}.topbar p{margin:0;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.primary{background:var(--green);color:white}.secondary{background:#e5ece7;color:var(--ink)}.danger{background:#fae9e7;color:#9a3028}
+.layout{display:grid;grid-template-columns:minmax(320px,430px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 3px 12px #17291b0a}
+.panel h2{font-size:16px;margin:0 0 14px}.panel h3{font-size:13px;margin:18px 0 10px;color:var(--green);text-transform:uppercase;letter-spacing:.06em}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field.full{grid-column:1/-1}
+label{font-size:12px;font-weight:700;color:#536159}
+input,select,textarea{width:100%;border:1px solid #ccd7cf;border-radius:6px;padding:9px 10px;background:white;color:var(--ink);min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #b8d5c1;border-color:var(--green)}
+.hint{font-size:11px;color:var(--muted);margin-top:3px}
+.item-editor{border:1px solid var(--line);border-radius:9px;padding:12px;margin:10px 0;background:#fcfdfc}
+.item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}
+.item-head small{color:var(--muted);font-weight:400}
+.item-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.item-grid .wide{grid-column:1/-1}
+.calculated{background:var(--green2);border-radius:7px;padding:9px;margin-top:10px;font-size:12px}
+.calculated strong{color:var(--green)}
+.add-row{width:100%;background:#f0f5f1;color:var(--green);border:1px dashed #9db8a4;margin:5px 0}
+.fleet-row{display:grid;grid-template-columns:1.3fr 1fr auto;gap:6px;margin:7px 0;align-items:center}
+.fleet-row input{padding:7px;font-size:12px}
+.small-btn{padding:7px 9px;font-size:12px}
+.preview-wrap{min-width:0}.preview-label{font-size:12px;color:var(--muted);margin:0 0 8px 4px}
+.invoice{background:white;max-width:850px;margin:0 auto;border:1px solid #dce2dd;box-shadow:0 5px 24px #16261a12;padding:34px 38px;min-height:900px}
+.invoice-header{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid var(--green);padding-bottom:15px}
+.brand{display:flex;gap:12px;align-items:flex-start}.logo{width:52px;height:48px;border:2px solid var(--green);border-radius:5px;display:grid;place-items:center;color:var(--green);font-size:25px;font-weight:bold}
+.company-name{font-family:Georgia,serif;font-size:23px;color:var(--green);line-height:1.15;margin:0 0 5px;text-transform:uppercase}
+.company-meta{font-size:10px;color:#46544b;line-height:1.45}.company-contact{text-align:right;font-size:10px;color:#46544b;line-height:1.5}
+.rc{font-weight:bold;letter-spacing:.08em;color:var(--green)}
+.invoice-title{text-align:right;color:var(--green);font-size:25px;font-weight:800;letter-spacing:.12em;margin-top:7px}
+.invoice-number{font-weight:bold;color:#24352a;font-size:15px;letter-spacing:.04em}
+.parties{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin:20px 0}
+.client-box,.meta-box{border:1px solid #9db6a4;border-radius:7px;padding:11px 13px;min-height:83px}
+.client-line{display:flex;gap:8px;margin:4px 0;font-size:12px}.client-line b{min-width:58px;color:var(--green)}
+.meta-line{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #e2e8e3;padding:4px 0;font-size:12px}
+.meta-line:last-child{border:0}.meta-line b{color:var(--green)}
+.equipment-caption{text-align:center;font-weight:800;color:#354b3c;letter-spacing:.08em;margin:5px 0 12px;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{background:#edf4ee;color:#34523e;text-transform:uppercase;letter-spacing:.04em;font-size:10px}
+th,td{border:1px solid #b9c9bd;padding:8px 7px;vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+.subrow td{background:#fbfdfb}.desc-main{font-weight:bold;font-size:12px}.desc-sub{color:#59675e;font-size:10px;margin-top:4px}
+.amount-breakdown{display:grid;grid-template-columns:1fr auto;gap:5px 15px;margin-top:16px;margin-left:auto;width:min(330px,100%);font-size:12px}
+.amount-breakdown div:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+.grand-total{border-top:2px solid var(--green);padding-top:9px;margin-top:8px;font-weight:800;color:var(--green);font-size:17px}
+.words{margin-top:20px;border-bottom:1px solid #9eaaa1;padding-bottom:8px;font-size:11px}
+.words b{color:var(--green);margin-right:8px}
+.footnote{font-size:10px;color:#58665d;margin-top:17px}
+.signatures{display:flex;justify-content:space-between;gap:40px;margin-top:45px}
+.signature{width:42%;border-top:1px solid #718078;text-align:center;padding-top:7px;font-size:10px;color:#536159}
+.invoice-footer{display:flex;justify-content:space-between;border-top:1px solid #dce4de;margin-top:30px;padding-top:8px;color:#718078;font-size:9px}
+.empty{color:#758178;text-align:center;padding:18px}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.invoice{max-width:100%}}
+@media(max-width:600px){.app{padding:12px}.topbar{align-items:flex-start;flex-direction:column}.field-grid,.item-grid{grid-template-columns:1fr}.field.full,.item-grid .wide{grid-column:auto}.invoice{padding:20px 15px}.invoice-header{flex-direction:column}.company-contact{text-align:left}.parties{grid-template-columns:1fr}.company-name{font-size:18px}.signatures{gap:18px}}
+@page{size:A4;margin:12mm}
+@media print{
+ body{background:white!important;color:#111}.app{padding:0;max-width:none}.topbar,.editor-panel,.preview-label,.no-print{display:none!important}
+ .layout{display:block}.preview-wrap{width:100%}.invoice{box-shadow:none;border:0;margin:0;padding:0;max-width:none;min-height:0}
+ .invoice-header{break-inside:avoid}.parties{break-inside:avoid}table{break-inside:auto}tr{break-inside:avoid;page-break-inside:avoid}
+ .amount-breakdown,.words,.signatures{break-inside:avoid}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="topbar">
+  <div><h1>Equipment Rental & Fuel Invoice</h1><p>Weekly billing · Minute-based calculations · Printable A4 invoice</p></div>
+  <div class="actions">
+   <button class="secondary" id="newInvoiceBtn">＋ New invoice</button>
+   <button class="secondary" id="saveBtn">Save details</button>
+   <button class="primary" id="printBtn">Print / Save as PDF</button>
+  </div>
+ </div>
+ <div class="layout">
+  <section class="panel editor-panel">
+   <h2>Invoice details</h2>
+   <div class="field-grid">
+    <div class="field full"><label>Client / Customer name</label><input id="clientName" placeholder="e.g. Blocks Machinery"></div>
+    <div class="field full"><label>Site location / Address</label><input id="clientAddress" placeholder="e.g. Grand Reserve"></div>
+    <div class="field"><label>Invoice number</label><input id="invoiceNo"></div>
+    <div class="field"><label>Invoice date</label><input id="invoiceDate" type="date"></div>
+    <div class="field"><label>Billing period — from</label><input id="periodFrom" type="date"></div>
+    <div class="field"><label>Billing period — to</label><input id="periodTo" type="date"></div>
+    <div class="field full"><label>L.P.O. number (optional)</label><input id="lpoNo" placeholder="Enter L.P.O. number"></div>
+   </div>
+   <h3>Equipment & fuel line items</h3>
+   <div id="itemsEditor"></div>
+   <button class="add-row" id="addItemBtn">＋ Add equipment line</button>
+   <h3>Low bed transportation</h3>
+   <div class="field-grid">
+    <div class="field full">
+     <label style="display:flex;align-items:center;gap:8px">
+      <input id="includeTransport" type="checkbox" style="width:auto">
+      Include round-trip low bed transportation on this invoice
+     </label>
+     <div class="hint">Normally select this on the first week's invoice. It covers delivery to site and collection when the equipment is finished.</div>
+    </div>
+    <div class="field"><label>Delivery to site (₦)</label><input id="transportDelivery" type="number" min="0" step="1000" value="200000"></div>
+    <div class="field"><label>Collection from site (₦)</label><input id="transportCollection" type="number" min="0" step="1000" value="200000"></div>
+   </div>
+   <h3>Company details (editable)</h3>
+   <div class="field-grid">
+    <div class="field full"><label>Company name</label><input id="companyName"></div>
+    <div class="field full"><label>RC number</label><input id="rcNumber"></div>
+    <div class="field full"><label>Company address</label><textarea id="companyAddress" rows="2"></textarea></div>
+    <div class="field"><label>Telephone</label><input id="companyPhone"></div>
+    <div class="field"><label>Email</label><input id="companyEmail"></div>
+    <div class="field"><label>Bank name</label><input id="bankName"></div>
+    <div class="field"><label>Account name</label><input id="accountName"></div>
+    <div class="field full"><label>Account number</label><input id="accountNumber"></div>
+   </div>
+   <h3>Fleet & default daily rates (₦)</h3>
+   <p class="hint">Edit the fleet here. Changes are saved in this browser and update the equipment dropdowns.</p>
+   <div id="fleetEditor"></div>
+   <button class="add-row" id="addFleetBtn">＋ Add fleet equipment</button>
+   <p class="hint">Calculations use an 8-hour (480-minute) standard workday. Enter the total hours and additional minutes worked for each machine.</p>
+  </section>
+
+  <section class="preview-wrap">
+   <p class="preview-label">LIVE INVOICE PREVIEW · A4 PRINT LAYOUT</p>
+   <article class="invoice" id="invoice">
+    <header class="invoice-header">
+     <div class="brand">
+      <div class="logo">F</div>
+      <div><h2 class="company-name" id="pCompanyName"></h2><div class="company-meta" id="pCompanyAddress"></div><div class="company-meta" id="pRC"></div></div>
+     </div>
+     <div class="company-contact">
+      <div id="pPhone"></div><div id="pEmail"></div>
+      <div class="invoice-title">INVOICE</div>
+      <div class="invoice-number">No: <span id="pInvoiceNo"></span></div>
+     </div>
+    </header>
+    <section class="parties">
+     <div class="client-box">
+      <div class="client-line"><b>Name:</b><span id="pClientName">—</span></div>
+      <div class="client-line"><b>Address:</b><span id="pClientAddress">—</span></div>
+     </div>
+     <div class="meta-box">
+      <div class="meta-line"><b>Date:</b><span id="pDate">—</span></div>
+      <div class="meta-line"><b>L.P.O No:</b><span id="pLpo">—</span></div>
+      <div class="meta-line"><b>Billing period:</b><span id="pPeriod">—</span></div>
+     </div>
+    </section>
+    <div class="equipment-caption">Equipment rental & diesel consumption</div>
+    <table>
+     <thead><tr><th style="width:8%">Qty</th><th>Description of goods / services</th><th class="num" style="width:18%">Rate (₦)</th><th class="num" style="width:22%">Amount (₦)</th></tr></thead>
+     <tbody id="invoiceRows"></tbody>
+    </table>
+    <div class="amount-breakdown">
+     <div>Equipment rental subtotal</div><div id="pEquipmentTotal">₦0.00</div>
+     <div>Diesel / fuel subtotal</div><div id="pFuelTotal">₦0.00</div>
+     <div>Low bed transportation (delivery + collection)</div><div id="pTransportTotal">₦0.00</div>
+     <div class="grand-total">TOTAL</div><div class="grand-total" id="pGrandTotal">₦0.00</div>
+    </div>
+    <div class="words"><b>Amount in words:</b><span id="pWords">Zero Naira Only</span></div>
+    <div class="footnote">Payment details: <span id="pBank">Bank details not provided.</span></div>
+    <div class="footnote">Please confirm the invoice details and payment amount. Thank you for your business.</div>
+    <div class="signatures">
+     <div class="signature">Customer's Signature</div><div class="signature">Manager's Signature</div>
+    </div>
+    <div class="invoice-footer"><span>Focus Infrastructural Company</span><span>Received in good condition / For official use</span></div>
+   </article>
+  </section>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'₦'+(Number(n)||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=v=>Math.max(0,Number(v)||0);
+const defaults=[
+ {name:'Excavator',rate:280000},{name:'Bulldozer',rate:350000},{name:'Grader',rate:250000},
+ {name:'Pay Loader',rate:0},{name:'Crane',rate:0},{name:'Low Bed',rate:0},{name:'Flat Roller',rate:0}
+];
+let fleet=JSON.parse(localStorage.getItem('ficFleet')||'null')||defaults;
+let itemData=[{type:'Excavator',rate:280000,fuel:165,price:1930,hours:0,minutes:0,qty:1}];
+let invoiceCounter=Number(localStorage.getItem('ficInvoiceCounter')||0);
+const companyFields=['companyName','rcNumber','companyAddress','companyPhone','companyEmail','bankName','accountName','accountNumber'];
+const defaultsCompany={companyName:'FOCUS INFRASTRUCTURAL COMPANY',rcNumber:'RC 1411959',companyAddress:'Block 4, Flat 1, Sub-Urban Rock Estate, Mbora District, Abuja.',companyPhone:'08054441199, 08030963496',companyEmail:'moore2focus@gmail.com',bankName:'',accountName:'',accountNumber:''};
+function loadCompany(){
+ const saved=JSON.parse(localStorage.getItem('ficCompany')||'{}');
+ companyFields.forEach(k=>$(k).value=saved[k]??defaultsCompany[k]??'');
+}
+function saveAll(){
+ const c={};companyFields.forEach(k=>c[k]=$(k).value);
+ localStorage.setItem('ficCompany',JSON.stringify(c));localStorage.setItem('ficFleet',JSON.stringify(fleet));
+ localStorage.setItem('ficInvoiceCounter',String(invoiceCounter));
+}
+function newNumber(){invoiceCounter++;localStorage.setItem('ficInvoiceCounter',String(invoiceCounter));return 'FIC-'+new Date().getFullYear()+'-'+String(invoiceCounter).padStart(4,'0')}
+function dateToday(){return new Date().toISOString().slice(0,10)}
+function renderFleet(){
+ $('fleetEditor').innerHTML='';
+ fleet.forEach((f,i)=>{
+  const row=document.createElement('div');row.className='fleet-row';
+  row.innerHTML=`<input aria-label="Equipment name" value="${escapeHtml(f.name)}" data-fleet-name="${i}"><input aria-label="Daily rate" type="number" min="0" step="0.01" value="${f.rate}" data-fleet-rate="${i}"><button class="danger small-btn" data-fleet-remove="${i}" title="Remove">×</button>`;
+  $('fleetEditor').appendChild(row);
+ });
+ $('fleetEditor').querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>{
+  const i=Number(el.dataset.fleetName??el.dataset.fleetRate);
+  if(el.dataset.fleetName!==undefined){fleet[i].name=el.value}else{fleet[i].rate=num(el.value)}
+  renderItemEditors();updatePreview();saveAll();
+ }));
+ $('fleetEditor').querySelectorAll('[data-fleet-remove]').forEach(b=>b.addEventListener('click',()=>{
+  if(fleet.length<=1)return alert('Keep at least one equipment type in the fleet.');
+  fleet.splice(Number(b.dataset.fleetRemove),1);renderFleet();renderItemEditors();saveAll();
+ }));
+}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderItemEditors(){
+ $('itemsEditor').innerHTML='';
+ itemData.forEach((it,i)=>{
+  const div=document.createElement('div');div.className='item-editor';
+  div.innerHTML=`<div class="item-head"><span>Equipment ${i+1}</span><button class="danger small-btn" data-remove="${i}">Remove</button></div>
+   <div class="item-grid">
+    <div class="field wide"><label>Equipment type</label><select data-key="type" data-i="${i}">${fleet.map(f=>`<option ${f.name===it.type?'selected':''} value="${escapeHtml(f.name)}">${escapeHtml(f.name)}</option>`).join('')}</select></div>
+    <div class="field"><label>Daily equipment rate (₦)</label><input type="number" min="0" step=".01" data-key="rate" data-i="${i}" value="${it.rate}"></div>
+    <div class="field"><label>Daily fuel allowance (Litres)</label><input type="number" min="0" step=".01" data-key="fuel" data-i="${i}" value="${it.fuel}"></div>
+    <div class="field"><label>Diesel pump price (₦/L)</label><input type="number" min="0" step=".01" data-key="price" data-i="${i}" value="${it.price}"></div>
+    <div class="field"><label>Hours worked</label><input type="number" min="0" step="1" data-key="hours" data-i="${i}" value="${it.hours}"></div>
+    <div class="field"><label>Additional minutes</label><input type="number" min="0" max="59" step="1" data-key="minutes" data-i="${i}" value="${it.minutes}"></div>
+    <div class="field"><label>Quantity</label><input type="number" min="1" step="1" data-key="qty" data-i="${i}" value="${it.qty||1}"></div>
+   </div><div class="calculated" id="calc${i}"></div>`;
+  $('itemsEditor').appendChild(div);
+ });
+ $('itemsEditor').querySelectorAll('[data-key]').forEach(el=>el.addEventListener('input',handleItemChange));
+ $('itemsEditor').querySelectorAll('[data-key="type"]').forEach(el=>el.addEventListener('change',handleItemChange));
+ $('itemsEditor').querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{itemData.splice(Number(b.dataset.remove),1);renderItemEditors();updatePreview()}));
+ updateCalculations();
+}
+function handleItemChange(e){
+ const el=e.target,i=Number(el.dataset.i),key=el.dataset.key;
+ itemData[i][key]=key==='type'?el.value:num(el.value);
+ if(key==='type'){const match=fleet.find(f=>f.name===el.value);itemData[i].rate=match?.rate||0;renderItemEditors();}
+ else updateCalculations();
+ updatePreview();
+}
+function calcItem(it){
+ const hrs=num(it.hours),mins=num(it.minutes),totalMins=hrs*60+mins,qty=Math.max(1,num(it.qty)||1);
+ const equipmentHourly=num(it.rate)/8,equipmentMinute=equipmentHourly/60;
+ const fuelDaily=num(it.fuel)*num(it.price),fuelHourly=fuelDaily/8,fuelMinute=fuelHourly/60;
+ return {hrs,mins,totalMins,qty,equipmentHourly,equipmentMinute,fuelDaily,fuelHourly,fuelMinute,
+  equipment:totalMins*equipmentMinute*qty,fuel:totalMins*fuelMinute*qty};
+}
+function updateCalculations(){
+ itemData.forEach((it,i)=>{
+  const c=calcItem(it),el=$('calc'+i);if(!el)return;
+  el.innerHTML=`<strong>Live calculation:</strong> ${c.totalMins.toLocaleString()} min total · Equipment ${money(c.equipmentHourly)}/hr (${money(c.equipmentMinute)}/min) · Fuel ${money(c.fuelHourly)}/hr (${money(c.fuelMinute)}/min)`;
+ });
+}
+function formatDate(v){if(!v)return '—';return new Date(v+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}
+function amountWords(n){
+ n=Math.round((Number(n)||0)*100)/100;let whole=Math.floor(n),kobo=Math.round((n-whole)*100);
+ const ones=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+ const tens=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+ function under1000(x){let s='';if(x>=100){s+=ones[Math.floor(x/100)]+' Hundred';x%=100;if(x)s+=' and ';}if(x>=20){s+=tens[Math.floor(x/10)];if(x%10)s+='-'+ones[x%10];}else if(x>0)s+=ones[x];return s;}
+ function words(x){if(!x)return 'Zero';let out=[];const units=[[1e9,'Billion'],[1e6,'Million'],[1000,'Thousand'],[1,'']];for(const [v,label] of units){if(x>=v){let q=Math.floor(x/v);out.push(under1000(q)+(label?' '+label:''));x%=v;}}return out.join(', ');}
+ return `${words(whole)} Naira${kobo?' and '+words(kobo)+' Kobo':''} Only`;
+}
+function updatePreview(){
+ const c={};companyFields.forEach(k=>c[k]=$(k).value);
+ $('pCompanyName').textContent=c.companyName;$('pCompanyAddress').textContent=c.companyAddress;
+ $('pRC').textContent=c.rcNumber;$('pPhone').textContent=c.companyPhone?'Tel: '+c.companyPhone:'';
+ $('pEmail').textContent=c.companyEmail?'Email: '+c.companyEmail:'';
+ $('pInvoiceNo').textContent=$('invoiceNo').value;$('pClientName').textContent=$('clientName').value||'—';
+ $('pClientAddress').textContent=$('clientAddress').value||'—';$('pDate').textContent=formatDate($('invoiceDate').value);
+ $('pLpo').textContent=$('lpoNo').value||'—';
+ const from=$('periodFrom').value,to=$('periodTo').value;
+ $('pPeriod').textContent=from||to?(formatDate(from)+' – '+formatDate(to)):'—';
+ let equipmentTotal=0,fuelTotal=0,rows='';
+ const transportEnabled=$('includeTransport').checked;
+ const delivery=num($('transportDelivery').value);
+ const collection=num($('transportCollection').value);
+ const transportTotal=transportEnabled?(delivery+collection):0;
+ itemData.forEach((it,i)=>{
+  const x=calcItem(it);equipmentTotal+=x.equipment;fuelTotal+=x.fuel;
+  const duration=`${x.hrs} hr ${x.mins} min (${x.totalMins.toLocaleString()} minutes)`;
+  const eqDaily=num(it.rate),fuelDaily=x.fuelDaily;
+  rows+=`<tr><td class="num">${x.qty}</td><td><div class="desc-main">${escapeHtml(it.type)} — Equipment rental</div><div class="desc-sub">${duration} · Billing period: ${formatDate(from)} to ${formatDate(to)}</div><div class="desc-sub">Daily rate: ${money(eqDaily)} ÷ 8 hours = ${money(x.equipmentHourly)}/hr; ${money(x.equipmentMinute)}/min</div></td><td class="num">${money(x.equipmentHourly)}<br><span style="color:#68766c">per hour</span></td><td class="num">${money(x.equipment)}</td></tr>`;
+  rows+=`<tr class="subrow"><td class="num">${x.qty}</td><td><div class="desc-main">Diesel / fuel consumption — ${escapeHtml(it.type)}</div><div class="desc-sub">${num(it.fuel).toLocaleString()} L/day × ${money(it.price)}/L = ${money(fuelDaily)}/day · ${money(x.fuelHourly)}/hr · ${money(x.fuelMinute)}/min</div><div class="desc-sub">Applied to ${duration}</div></td><td class="num">${money(x.fuelHourly)}<br><span style="color:#68766c">per hour</span></td><td class="num">${money(x.fuel)}</td></tr>`;
+ });
+ if(!itemData.length)rows='<tr><td colspan="4" class="empty">Add an equipment line to begin.</td></tr>';
+ if(transportEnabled){
+  rows+=`<tr><td class="num">1</td><td><div class="desc-main">Low bed transportation — mobilisation and demobilisation</div><div class="desc-sub">Delivery of equipment to site: ${money(delivery)} · Collection from site when rental is completed: ${money(collection)}</div><div class="desc-sub">One-time round-trip transportation charge</div></td><td class="num">${money(transportTotal)}</td><td class="num">${money(transportTotal)}</td></tr>`;
+ }
+ const grand=equipmentTotal+fuelTotal+transportTotal;
+ $('invoiceRows').innerHTML=rows;$('pEquipmentTotal').textContent=money(equipmentTotal);
+ $('pFuelTotal').textContent=money(fuelTotal);
+ $('pTransportTotal').textContent=money(transportTotal);
+ $('pGrandTotal').textContent=money(grand);
+ $('pWords').textContent=amountWords(grand);
+ const bank=[c.bankName,c.accountName,c.accountNumber].filter(Boolean);
+ $('pBank').textContent=bank.length?`${c.bankName||''}${c.accountName?' · '+c.accountName:''}${c.accountNumber?' · '+c.accountNumber:''}`:'Bank details not provided.';
+}
+function init(){
+ loadCompany();renderFleet();
+ $('invoiceNo').value=newNumber();$('invoiceDate').value=dateToday();
+ $('periodFrom').value=dateToday();$('periodTo').value=dateToday();
+ renderItemEditors();updatePreview();
+ [...companyFields,'clientName','clientAddress','invoiceNo','invoiceDate','periodFrom','periodTo','lpoNo','transportDelivery','transportCollection'].forEach(id=>$(id).addEventListener('input',()=>{updatePreview();saveAll()}));
+ $('includeTransport').addEventListener('change',updatePreview);
+ $('addItemBtn').onclick=()=>{const f=fleet[0];itemData.push({type:f?.name||'',rate:f?.rate||0,fuel:65,price:0,hours:0,minutes:0,qty:1});renderItemEditors();updatePreview()};
+ $('addFleetBtn').onclick=()=>{fleet.push({name:'New Equipment',rate:0});renderFleet();renderItemEditors();saveAll()};
+ $('saveBtn').onclick=()=>{saveAll();alert('Company details and fleet defaults saved in this browser.')};
+ $('printBtn').onclick=()=>window.print();
+ $('newInvoiceBtn').onclick=()=>{
+  if(!confirm('Start a new invoice? The current invoice will be replaced on screen.'))return;
+  $('clientName').value='';$('clientAddress').value='';$('lpoNo').value='';
+  $('invoiceNo').value=newNumber();$('invoiceDate').value=dateToday();
+  $('periodFrom').value=dateToday();$('periodTo').value=dateToday();
+  $('includeTransport').checked=false;
+  itemData=[{type:fleet[0]?.name||'',rate:fleet[0]?.rate||0,fuel:65,price:0,hours:0,minutes:0,qty:1}];
+  renderItemEditors();updatePreview();
+ };
+}
+init();
+</script>
+</body></html>
