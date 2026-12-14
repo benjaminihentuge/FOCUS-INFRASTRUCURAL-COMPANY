@@ -556,4 +556,16 @@ th.num {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+  .invoice-notes {
+    margin-top: 12px;
+    padding: 10px;
+    border: 1px solid #b9c4bd;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .invoice-notes p {
+    margin: 5px 0 0;
+    white-space: pre-wrap;
+  }
 }

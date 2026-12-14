@@ -138,6 +138,17 @@
               />
             </div>
           </div>
+          <h3>Invoice Notes</h3>
+          <div class="field-grid">
+            <div class="field full">
+              <label>Additional notes / Remarks</label>
+              <textarea
+                id="invoiceNotes"
+                rows="4"
+                placeholder="Enter additional notes for this invoice..."
+              ></textarea>
+            </div>
+          </div>
           <h3>Company details (editable)</h3>
           <div class="field-grid">
             <div class="field full">
@@ -256,6 +267,10 @@
             <div class="words">
               <b>Amount in words:</b><span id="pWords">Zero Naira Only</span>
             </div>
+            <div id="pNotes" class="invoice-notes" style="display: none">
+              <strong>Notes:</strong>
+              <p id="pNotesText"></p>
+            </div>
             <div
               id="pTerms"
               style="
@@ -296,20 +311,21 @@
         });
       const num = (v) => Math.max(0, Number(v) || 0);
       const defaults = [
-        { name: "Excavator", rate: 280000 },
-        { name: "Bulldozer", rate: 350000 },
+        { name: "Excavator 320", rate: 280000 },
+        { name: "Excavator 330", rate: 450000 },
+        { name: "Bulldozer ", rate: 350000 },
         { name: "Grader", rate: 250000 },
-        { name: "Pay Loader", rate: 0 },
+        { name: "Pay Loader", rate: 250000 },
         { name: "Crane", rate: 0 },
         { name: "Low Bed", rate: 0 },
         { name: "Flat Roller", rate: 0 },
-        { name: "Concrete Mixer", rate: 0 },
+        { name: "Concrete Mixer", rate: 200000 },
       ];
       let fleet =
         JSON.parse(localStorage.getItem("ficFleet") || "null") || defaults;
       let itemData = [
         {
-          type: "Excavator",
+          type: "Excavator 320",
           rate: 280000,
           fuel: 165,
           price: 1930,
@@ -692,6 +708,10 @@
         $("pTransportTotal").textContent = money(transportTotal);
         $("pGrandTotal").textContent = money(grand);
         $("pWords").textContent = amountWords(grand);
+        const notes = $("invoiceNotes").value.trim();
+
+        $("pNotes").style.display = notes ? "" : "none";
+        $("pNotesText").textContent = notes;
 
         const terms = [];
         if (dry)
@@ -789,6 +809,10 @@
           $("periodTo").value = dateToday();
           $("includeTransport").checked = false;
           $("vendorFuel").checked = false;
+          // Clear notes from the previous invoice
+          $("invoiceNotes").value = "";
+
+          $("invoiceNo").value = newNumber();
           itemData = [
             {
               type: fleet[0]?.name || "",
